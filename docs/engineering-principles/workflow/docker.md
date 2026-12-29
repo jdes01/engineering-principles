@@ -36,7 +36,7 @@ The package store is a cache mount (`RUN --mount=type=cache`). In CI, the layers
 
 ## DOC-5. No secret enters the image
 
-No secret goes in an `ARG`, an `ENV` or a copied file: all of them stay in its layers. The entrypoint asks for them at startup ([CFG-3](../code/configuration.md)). `.dockerignore` leaves out `.git`, `.env*`, `node_modules` and build output.
+No secret goes in an `ARG`, an `ENV` or a copied file: all of them stay in its layers. The entrypoint asks for them at startup ([CFG-3](../code/configuration.md)). `.dockerignore` leaves out `.git`, `.env*`, `.sops.env`, `age-key.age`, `node_modules` and build output.
 
 ## DOC-6. The image says whether it is alive and which commit it is
 

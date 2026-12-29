@@ -10,7 +10,7 @@ Break the rule on purpose and watch it go red.
 
 | When | What runs |
 |---|---|
-| pre-commit | format, with the result staged, and lint |
+| pre-commit | format, with the result staged, lint, and a scan for secrets in plain text |
 | commit-msg | the subject is a Conventional Commit |
 | pre-push | types, unit tests, boundaries, unused code, migrations, texts and builds |
 | pull request | see [CI/CD](ci-cd.md) |
