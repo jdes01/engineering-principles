@@ -32,10 +32,9 @@ This holds between modules of one context. Between contexts, use [CTX-3](bounded
 | Repository | `.repository` | Gets and saves one whole aggregate |
 | Unit of work | `.unit-of-work` | Writes several aggregates in one transaction |
 | Command and query | `.command`, `.query` | The input of a use case, as primitives |
-| Handler | `.command-handler`, `.query-handler` | One use case, with `handle()` |
+| Handler | `.command-handler`, `.query-handler` | One use case, with `handle()`. Running a [process](../domain/processes.md) is one too |
 | Finder and read model | `.finder`, `.read-model` | A read for one view, without loading aggregates |
 | Gateway | `.gateway` | A port to an external system |
-| Process runner | `.process-runner` | Runs one [process](../domain/processes.md) and saves how it ends |
 
 A loose exported function becomes one of these blocks when you touch its file. The one exception is the [calculation engine](calculation-engine.md).
 

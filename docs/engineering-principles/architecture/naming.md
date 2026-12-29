@@ -8,7 +8,7 @@ Each project keeps a `GLOSSARY.md` with its domain language. Code, docs, routes,
 
 `<name>.<role>.ts`, in `kebab-case`, with one main export. The class mirrors the file: `create-order.command-handler.ts` exports `CreateOrderCommandHandler`. An implementation puts its technology first: `drizzle-order.repository.ts`.
 
-The roles are the suffixes of [ARC-3](hexagonal.md), plus `.module`, `.controller`, `.request`, `.response`, `.schema`, `.mapper`, `.worker`, `.schedule`, `.fakes`, `.test`, `.integration.test` and `.http.test`.
+The roles are the suffixes of [ARC-3](hexagonal.md), plus `.module`, `.controller`, `.request`, `.response`, `.schema`, `.mapper`, `.fakes`, `.test`, `.integration.test` and `.http.test`.
 
 ## NAM-3. Every module has the same folders
 

@@ -1,6 +1,6 @@
 # Use cases
 
-Commands write and queries read. Both use the same database.
+Commands write and queries read. This is the logical half of CQRS: two models over the same tables. The physical half is APP-9.
 
 ## APP-1. A command or query is a class of primitives
 
@@ -22,7 +22,7 @@ It returns an object with a name, built from value objects or read models, never
 
 It returns the whole aggregate or `null`, and `save` stores all of it. Its parameters are value objects. A database failure throws: it is a [defect](../code/types-and-errors.md), not a `Result`.
 
-A race is stopped by a `UNIQUE` constraint or by a write conditioned on what was read.
+A race that the user confirmed as real ([DOM-10](modelling.md)) is stopped by a `UNIQUE` constraint or by a write conditioned on what was read.
 
 ## APP-6. A command reads only through repositories
 
@@ -32,7 +32,7 @@ This includes an existence check.
 
 ## APP-7. A view reads through a finder
 
-A finder is a port in `application/finders/` with one method, `execute`. It queries only what the view needs and returns a read model cut to that view. A query handler may use a repository when it needs the whole aggregate.
+A list of user ids and names does not load whole `User` aggregates. A finder is a port in `application/finders/` with one method, `execute`. It queries only what the view needs and returns a read model cut to that view. A query handler may use a repository when it needs the whole aggregate.
 
 If a view needs data from two queries, write one read model that has everything. Do not join results in the controller or the frontend.
 
@@ -41,3 +41,9 @@ If a view needs data from two queries, write one read model that has everything.
 ## APP-8. A mapper has two directions
 
 `toDomain` and `toRow`, one mapper per aggregate. A row that does not map is corrupt, so `toDomain` throws.
+
+## APP-9. Reads and writes share the database
+
+Separate tables or databases for reading exist only when a measured need asks for them, and only after the user says yes or orders it.
+
+**Why**: a second store brings synchronisation, delay and one more thing that can fail.

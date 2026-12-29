@@ -17,6 +17,8 @@ A screen with several related `useState` gets one file, `<screen>-machine.ts`:
 - The component only reads state and dispatches.
 - It mirrors the domain's states and does not invent phases.
 
+**Why**: the behaviour of the screen can be unit tested in milliseconds, without rendering. Component tests only check the wiring.
+
 **Check**: tests that play actions from the initial state, without React.
 
 ## STA-4. Server state lives in the query cache

@@ -1,6 +1,6 @@
 # Style
 
-## STY-1. The failure goes first
+## STY-1. Guard clauses: the failure goes first
 
 Guard clauses handle the edge case and return. The happy path stays unindented at the end, with no `else` after a `return`.
 

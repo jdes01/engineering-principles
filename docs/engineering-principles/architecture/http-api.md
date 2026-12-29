@@ -26,7 +26,7 @@ api/<consumer>/<section>/<operation>/
   <operation>.response.ts     # maps the result and every error to the wire
 ```
 
-A second client over the same handlers is a second consumer, not a flag in the first.
+A second client over the same handlers is a second consumer, not a flag in the first. The scheduler is one of them: [PRO-9](../domain/processes.md).
 
 ## API-4. Every handler error is mapped explicitly
 

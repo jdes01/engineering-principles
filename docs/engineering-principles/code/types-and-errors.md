@@ -39,3 +39,23 @@ They fit in two places:
 `as const` and `satisfies` are fine. What comes from outside is parsed with zod and leaves with its type.
 
 **Check**: `no-explicit-any`, and a lint rule against type assertions.
+
+## TYP-7. Illegal states are unrepresentable
+
+If a combination makes no sense, the type does not allow it. Before you write an `if` that defends against it, change the type.
+
+```ts
+// Bad: loading with an error, or done without a result, both compile
+type Import = { loading: boolean; error?: string; result?: Report };
+
+// Good
+type Import =
+  | { status: 'in_progress'; startedAt: Date }
+  | { status: 'done'; result: Report }
+  | { status: 'failed'; code: FailureCode };
+```
+
+It applies in the domain ([DOM-5](../domain/modelling.md)), in the contract and in screen state ([STA-3](../frontend/state-and-data.md)). Every `switch` over a union is exhaustive.
+
+**Why**: a state that does not compile needs no test, no guard and no bug report.
+**Check**: types and `switch-exhaustiveness-check`.
