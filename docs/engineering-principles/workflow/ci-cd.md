@@ -1,24 +1,39 @@
 # CI/CD
 
-## CIC-1. A pull request checks only what it affects
+## CIC-1. Every pull request passes the fast checks
 
-turbo compares with the base of the pull request (`--affected`), which needs the full git history. It runs lint, format check, types and unit tests, plus boundaries, unused code, migrations and integration tests. A new push cancels the previous run.
+| Check | Runs on |
+|---|---|
+| format, lint, types, unit tests | every pull request |
+| boundaries, unused code, migrations in step with the schema, texts, builds | every pull request |
+| integration, component and e2e tests, and any other slow check | pull requests to the production branch |
 
-**Why**: a hook can be skipped with `--no-verify`, so what must hold is checked here too.
+The production branch is the one that deploys, usually `main`. In a repo where every branch goes straight to it, every pull request runs both groups.
 
-## CIC-2. A pull request builds the production image
+**Why**: a fast answer keeps small pull requests moving, and nothing reaches production without the slow ones. A hook can be skipped with `--no-verify`, so CI repeats what the hooks check.
 
-It builds the image of each affected app and does not publish it.
+## CIC-10. Nothing is approved or merged in red
 
-**Why**: a broken Dockerfile shows before the merge, not in the deploy.
+The checks are required by the branch protection, not by custom. A reviewer looks at a pull request when it is green. A flaky test is fixed or deleted, never run again until it passes.
+
+**Check**: branch protection on the production branch.
+
+## CIC-11. CI runs only what the change affects
+
+turbo compares with the base of the pull request (`--affected`), which needs the full git history. A new push cancels the previous run.
 
 ## CIC-3. CI has the same tools as a laptop
 
 One composite action installs the toolchain from the same pinned versions (mise and its lockfile) and the dependencies with `--frozen-lockfile`. The package store is cached by lockfile. Third-party actions are pinned to a commit.
 
-## CIC-4. A merge to `main` deploys what it changed
+## CIC-4. A merge to the production branch builds, publishes and deploys
 
-Each app has a `deploy/` package that depends on the apps it ships. A change deploys an app only when it reaches that package, and one app that fails does not stop the others. The same workflow can be started by hand for one app and one environment.
+1. Find the apps that the merge affects.
+2. Build the image of each one.
+3. Publish it to the registry.
+4. Deploy it: migrations, start, health check.
+
+Each app has a `deploy/` package that depends on the apps it ships, and a change deploys an app only when it reaches that package. One app that fails does not stop the others. If a build fails, the version that was running stays. The same workflow can be started by hand for one app and one environment.
 
 ## CIC-5. Two deploys of one app never overlap
 
@@ -28,13 +43,9 @@ They wait in line, and a running deploy is never cancelled.
 
 ## CIC-6. An image says which commit it is
 
-It is tagged with the full commit and with the environment, and it carries the version inside. The build fails without them, and a deploy with uncommitted changes is refused.
+It is built as [Docker images](docker.md) says. It is tagged with the full commit and with the environment, and it carries the version inside. The build fails without them, and a deploy with uncommitted changes is refused.
 
 **Why**: going back is deploying an older tag, and an error in production points to its code.
-
-## CIC-7. The production image has only what it runs
-
-The Dockerfile has stages. The final one has production dependencies, a user that is not root, and a health check. The base image has a fixed version. Dependencies are installed before the code is copied, and the layer cache lives in the registry.
 
 ## CIC-8. Migrations run before the new version starts
 

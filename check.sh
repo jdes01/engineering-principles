@@ -27,7 +27,7 @@ repeated=$(sort <<<"$ids" | uniq -d)
 
 while IFS=: read -r file id; do
   grep -qxF "$id" <<<"$ids" || fail "$file: unknown rule $id"
-done < <(grep -roP '\b(ARC|CTX|API|ENG|MON|NAM|DOM|APP|UOW|PRO|SCH|MIG|TYP|STY|LAN|CFG|TST|HOW|FRO|STA|DES|INT|AGT|DEP|GAT|CIC|SOL)-\d+' "$root" README.md)
+done < <(grep -roP '\b(ARC|CTX|API|ENG|MON|NAM|DOM|APP|UOW|PRO|SCH|MIG|TYP|STY|LAN|CFG|TST|HOW|FRO|STA|DES|INT|AGT|DEP|GAT|CIC|SOL|DOC)-\d+' "$root" README.md)
 
 [[ $status == 0 ]] && echo "ok: $(wc -l <<<"$ids") rules"
 exit $status

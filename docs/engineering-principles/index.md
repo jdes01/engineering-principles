@@ -10,7 +10,7 @@ Find the area, open its index, and read the files that match the change before w
 | [Code](code/index.md) | write any TypeScript, split a class, handle a failure, or read configuration |
 | [Testing](testing/index.md) | write or change a test |
 | [Frontend](frontend/index.md) | build or change a screen, its state, its layout or its texts |
-| [Workflow](workflow/index.md) | add a dependency, a lint rule or a doc, record a decision, or touch CI or a deploy |
+| [Workflow](workflow/index.md) | add a dependency, a lint rule or a doc, record a decision, or touch CI, a Dockerfile or a deploy |
 
 ## Ask the user first
 

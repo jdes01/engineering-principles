@@ -1,12 +1,28 @@
 # How to test
 
-## HOW-1. Fakes, not mocks
+## HOW-1. Fakes by default, not mocks
 
-A port is replaced with an in-memory class that extends it. No test verifies calls.
+A **fake** is a small implementation that works: a repository that keeps its aggregates in memory. A **mock** is an object told what to answer and asked later which calls it received.
+
+A port is replaced with a fake, a class that extends it. The test asserts the result and the state that remains, not the calls.
+
+```ts
+// Mock: says how the handler did it, and passes even if the order was never cancelled
+expect(orders.save).toHaveBeenCalledWith(expect.anything());
+
+// Fake: says what must be true at the end
+expect((await orders.get(id))?.isCancelled()).toBe(true);
+```
 
 - It stores and returns copies made with `reconstitute`, so a change that nobody saved is lost, as in Postgres.
 - It imitates the unique constraints of the table and throws when they are broken.
-- The fakes of a module live in its `tests/`.
+- An outgoing effect, such as an email, has a fake that keeps what was sent: `mailer.sent`.
+- To force a failure, extend the fake and make that method fail.
+- The fakes of a module live in its `tests/`, and all its tests share them.
+
+A mock fits where the call itself is the behaviour and no state shows it, such as "the paid API is not called twice".
+
+**Why**: a mock repeats how the code is written, so it breaks in a refactor that changes nothing and can pass with answers the real port would never give.
 
 ## HOW-2. The fake and the adapter pass the same tests
 
