@@ -23,8 +23,20 @@ A rule that needs only the data of one object is a method of that object. A serv
 
 If two things with the same data are the same thing, it is a value object: 10 $ and 10 $ are equal. If the software must tell them apart, it is an entity: in accounting, the 10 $ of one entry are not the 10 $ of another.
 
-**Why**: the same word can be either one, and only the business of this app says which.
-**Check**: review.
+| | Value object | Entity |
+|---|---|---|
+| Lives in | `domain/value-objects` | `domain/entities` |
+| Is found by | nothing, it is just a value | its id or key |
+| Exists to | replace a primitive and carry its rule | be told apart and change over time |
+| Size | small | what it needs |
+
+- A thing with an `id` or a `key` that others use to find, replace or remove it is an entity, even if its class is immutable and each change returns a copy.
+- What holds entities and changes with them, such as the content of one version of a document, is an entity too. A collection of them is the exception (DOM-3).
+- A value object of hundreds of lines is a sign: it is an entity, or it does the work of a service.
+- An entity inside an aggregate has no repository. Moving a class to `entities/` does not change what the aggregate guards (DOM-10).
+
+**Why**: the same word can be either one, and only the business of this app says which. Called a value object, a large thing with identity hides the real model.
+**Check**: a lint rule rejects a class with its own `id` or `key` in `domain/value-objects`. The rest, review.
 
 ## DOM-3. A value object is always valid
 
@@ -83,8 +95,19 @@ Use this for a single independent fact. When there are several exclusive states,
 
 When the same `kind` is asked about in several places, each variant becomes a class with the same interface, chosen once. Two real cases justify a strategy; one that may come does not.
 
+When each variant also runs in its own way, definition and execution are apart:
+
+```
+use case → executor → executor of that kind → result of that kind
+```
+
+- Each kind has its own definition, with only the fields it uses. What it does not support is not an empty list.
+- The general executor receives any of them, chooses the executor of its kind in one exhaustive `switch`, and is the only place that knows them all. The use case never asks for the `kind`.
+- What the kinds share goes in a common base only when it is the same calculation. A new kind that works in another way implements the interface and skips the base.
+- Each kind declares its own result. The common part is what every reader can use without knowing the kind.
+
 **Why**: adding a variant means adding a class, not finding every `if`.
-**Check**: review.
+**Check**: `switch-exhaustiveness-check`: a new kind does not compile until it has its executor.
 
 ## DOM-7. The domain does not generate ids or read the clock
 
